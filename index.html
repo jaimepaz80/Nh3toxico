@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Amonio Tóxico (NH3)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Animación suave para las transiciones de resultados */
+        .result-card { transition: all 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-blue-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-flask-vial text-2xl text-cyan-400"></i>
+                    <span class="font-bold text-xl tracking-tight">AquaChem <span class="font-light text-cyan-300">BioCalc</span></span>
+                </div>
+                <div class="text-xs sm:text-sm text-blue-200">
+                    Modelo: Emerson / Bower-Bidwell
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Columna de Entrada (Inputs) -->
+            <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6">
+                <h2 class="text-lg font-semibold text-slate-700 mb-4 pb-2 border-b border-slate-100">
+                    <i class="fa-solid fa-sliders text-blue-600 mr-2"></i>Parámetros del Agua
+                </h2>
+
+                <form id="calcForm" class="space-y-5">
+                    
+                    <!-- TAN Input -->
+                    <div>
+                        <label for="tan" class="block text-sm font-medium text-slate-600 mb-1">
+                            Amonio Total (TAN) <span class="text-xs text-slate-400">(ppm o mg/L)</span>
+                        </label>
+                        <div class="relative rounded-md shadow-sm">
+                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                <i class="fa-solid fa-vial text-slate-400"></i>
+                            </div>
+                            <input type="number" step="0.01" min="0" id="tan" 
+                                class="block w-full rounded-md border-0 py-2.5 pl-10 pr-12 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 bg-slate-50 focus:bg-white transition-colors" 
+                                placeholder="0.00" value="1.0">
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                                <span class="text-slate-500 sm:text-sm">ppm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Temp & pH Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- Temperatura -->
+                        <div>
+                            <label for="temp" class="block text-sm font-medium text-slate-600 mb-1">
+                                Temperatura
+                            </label>
+                            <div class="relative rounded-md shadow-sm">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                    <i class="fa-solid fa-temperature-half text-red-400"></i>
+                                </div>
+                                <input type="number" step="0.1" id="temp" 
+                                    class="block w-full rounded-md border-0 py-2.5 pl-10 pr-12 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 bg-slate-50 focus:bg-white" 
+                                    placeholder="25" value="28.0">
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                                    <span class="text-slate-500 sm:text-sm">°C</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- pH -->
+                        <div>
+                            <label for="ph" class="block text-sm font-medium text-slate-600 mb-1">
+                                pH
+                            </label>
+                            <div class="relative rounded-md shadow-sm">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                    <i class="fa-solid fa-droplet text-blue-400"></i>
+                                </div>
+                                <input type="number" step="0.1" min="0" max="14" id="ph" 
+                                    class="block w-full rounded-md border-0 py-2.5 pl-10 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 bg-slate-50 focus:bg-white" 
+                                    placeholder="7.5" value="7.8">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Salinidad -->
+                    <div>
+                        <label for="salinity" class="block text-sm font-medium text-slate-600 mb-1">
+                            Salinidad <span class="text-xs text-slate-400">(partes por mil)</span>
+                        </label>
+                        <div class="relative rounded-md shadow-sm">
+                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                <i class="fa-solid fa-water text-cyan-500"></i>
+                            </div>
+                            <input type="number" step="0.1" min="0" id="salinity" 
+                                class="block w-full rounded-md border-0 py-2.5 pl-10 pr-12 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 bg-slate-50 focus:bg-white" 
+                                placeholder="0" value="15">
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                                <span class="text-slate-500 sm:text-sm">ppt</span>
+                            </div>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">
+                            * La salinidad afecta la fuerza iónica y reduce ligeramente la fracción de NH3 tóxico.
+                        </p>
+                    </div>
+
+                    <!-- Botón de reset -->
+                    <div class="pt-2">
+                         <button type="button" id="resetBtn" class="text-sm text-slate-500 hover:text-blue-600 underline decoration-dotted">Restablecer valores promedio</button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Columna de Resultados -->
+            <div class="space-y-6">
+                
+                <!-- Tarjeta Principal NH3 -->
+                <div id="nh3-card" class="result-card bg-white rounded-xl shadow-lg border-l-8 border-green-500 p-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-current opacity-10 rounded-full text-green-500"></div>
+                    
+                    <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Amonio Tóxico No Ionizado (NH3)</h3>
+                    <div class="mt-4 flex items-baseline">
+                        <span id="nh3-result" class="text-5xl font-extrabold text-slate-800">0.000</span>
+                        <span class="ml-2 text-xl font-medium text-slate-500">ppm</span>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <div id="status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                            <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
+                            Nivel Seguro
+                        </div>
+                        <p id="status-desc" class="mt-2 text-sm text-slate-600">
+                            Los niveles están dentro del rango seguro para la mayoría de especies acuáticas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Secundaria NH4+ -->
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between h-auto">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Amonio Ionizado (NH4+)</h3>
+                        <p class="text-xs text-slate-400 mb-3">Forma menos tóxica</p>
+                    </div>
+                    <div class="flex items-baseline justify-between border-t border-slate-100 pt-4">
+                        <div>
+                            <span id="nh4-result" class="text-3xl font-bold text-slate-700">0.00</span>
+                            <span class="text-sm font-medium text-slate-500">ppm</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-xs text-slate-400">Fracción Tóxica</span>
+                            <span id="percent-nh3" class="text-lg font-bold text-blue-600">0.0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explicación Técnica -->
+                <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                    <h4 class="text-sm font-bold text-blue-800 mb-2"><i class="fa-solid fa-circle-info mr-1"></i> Análisis Bioquímico</h4>
+                    <p class="text-xs text-blue-700 leading-relaxed">
+                        El equilibrio <span class="font-serif italic">NH₄⁺ ⇌ NH₃ + H⁺</span> depende críticamente del pH y la Temperatura. 
+                        Un aumento de <strong>1 unidad de pH</strong> multiplica la toxicidad aproximadamente por 10. 
+                        La salinidad tiene un efecto menor, reduciendo ligeramente la actividad del NH3 debido al aumento de la fuerza iónica.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-auto py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            <p>&copy; 2023 Herramientas de Acuicultura Profesional.</p>
+        </div>
+    </footer>
+
+    <!-- Lógica de Cálculo -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Referencias al DOM
+            const inputs = {
+                tan: document.getElementById('tan'),
+                temp: document.getElementById('temp'),
+                ph: document.getElementById('ph'),
+                sal: document.getElementById('salinity')
+            };
+
+            const outputs = {
+                nh3: document.getElementById('nh3-result'),
+                nh4: document.getElementById('nh4-result'),
+                percent: document.getElementById('percent-nh3'),
+                card: document.getElementById('nh3-card'),
+                badge: document.getElementById('status-badge'),
+                desc: document.getElementById('status-desc')
+            };
+
+            const resetBtn = document.getElementById('resetBtn');
+
+            // Constantes Bioquímicas
+            // Umbrales de toxicidad NH3 (mg/L) - Ajustables según especie, general para peces tropicales
+            const THRESHOLD_WARNING = 0.02; // Empieza el estrés
+            const THRESHOLD_DANGER = 0.05;  // Mortalidad potencial / Daño branquial agudo
+
+            function calculate() {
+                // 1. Obtención de datos y validación básica
+                const tan = parseFloat(inputs.tan.value) || 0;
+                const temp = parseFloat(inputs.temp.value) || 0;
+                const ph = parseFloat(inputs.ph.value) || 0;
+                const sal = parseFloat(inputs.sal.value) || 0;
+
+                // 2. Modelo Matemático (Emerson et al. 1975 & Bower/Bidwell 1978)
+                // Conversión a Kelvin
+                const tk = temp + 273.15;
+
+                // Cálculo de pKa en agua dulce (Emerson et al.)
+                // pKa = 0.09018 + 2729.92 / Tk
+                let pKa = 0.09018 + (2729.92 / tk);
+
+                // Corrección por Salinidad (Fuerza Iónica)
+                // La salinidad aumenta la fuerza iónica, lo que incrementa ligeramente el pKa aparente.
+                // Una aproximación común en acuicultura (Bower et al): pKa_sal = pKa + (0.00272 * Salinidad)
+                // Nota: Un pKa más alto significa MENOS NH3 a un mismo pH.
+                const pKa_sal = pKa + (0.00272 * sal);
+
+                // 3. Cálculo de la fracción de NH3
+                // f = 1 / (10^(pKa - pH) + 1)
+                const fraction = 1 / (Math.pow(10, (pKa_sal - ph)) + 1);
+
+                // 4. Resultados absolutos
+                const nh3 = tan * fraction;
+                const nh4 = tan - nh3;
+
+                // 5. Renderizado
+                updateUI(nh3, nh4, fraction);
+            }
+
+            function updateUI(nh3, nh4, fraction) {
+                // Formateo de números
+                // NH3 requiere alta precisión (3 decimales) por su alta toxicidad en bajas dosis
+                outputs.nh3.textContent = nh3.toFixed(4);
+                outputs.nh4.textContent = nh4.toFixed(2);
+                outputs.percent.textContent = (fraction * 100).toFixed(2) + '%';
+
+                // Lógica de Estado (Semáforo)
+                const card = outputs.card;
+                const badge = outputs.badge;
+                const desc = outputs.desc;
+                const badgeDot = badge.querySelector('span');
+
+                // Reset de clases
+                card.className = 'result-card bg-white rounded-xl shadow-lg border-l-8 p-6 relative overflow-hidden';
+                badgeDot.className = 'w-2 h-2 mr-2 rounded-full animate-pulse';
+
+                if (nh3 < THRESHOLD_WARNING) {
+                    // Estado VERDE (Seguro)
+                    card.classList.add('border-green-500');
+                    badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800';
+                    badgeDot.classList.add('bg-green-500');
+                    badge.innerHTML = '<span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>Nivel Seguro';
+                    desc.textContent = "Condiciones óptimas. El riesgo de toxicidad por amonio es despreciable.";
+                } else if (nh3 >= THRESHOLD_WARNING && nh3 < THRESHOLD_DANGER) {
+                    // Estado AMARILLO (Precaución)
+                    card.classList.add('border-yellow-500');
+                    badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800';
+                    badgeDot.classList.add('bg-yellow-500');
+                    badge.innerHTML = '<span class="w-2 h-2 mr-2 bg-yellow-500 rounded-full animate-pulse"></span>Precaución';
+                    desc.textContent = "Niveles de alerta. Posible estrés a largo plazo. Reduzca la alimentación o realice recambio de agua.";
+                } else {
+                    // Estado ROJO (Peligro)
+                    card.classList.add('border-red-500');
+                    badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800';
+                    badgeDot.classList.add('bg-red-500');
+                    badge.innerHTML = '<span class="w-2 h-2 mr-2 bg-red-500 rounded-full animate-pulse"></span>PELIGRO CRÍTICO';
+                    desc.textContent = "Acción inmediata requerida. Mortalidad probable. Baje el pH o realice recambios de agua urgentes.";
+                }
+            }
+
+            // Listeners para reactividad en tiempo real
+            Object.values(inputs).forEach(input => {
+                input.addEventListener('input', calculate);
+            });
+
+            // Reset
+            resetBtn.addEventListener('click', () => {
+                inputs.tan.value = 1.0;
+                inputs.temp.value = 28.0;
+                inputs.ph.value = 7.8;
+                inputs.sal.value = 15;
+                calculate();
+            });
+
+            // Cálculo inicial
+            calculate();
+        });
+    </script>
+</body>
+</html>
+
